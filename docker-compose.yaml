@@ -1,0 +1,59 @@
+version: '3.8'
+
+services:
+  backend:
+    container_name: event-backend
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    ports:
+      - "4000:4000"
+    environment:
+      - NODE_ENV=development
+      - MONGO_URI=mongodb://mongo:27017/events
+      - JWT_SECRET=sMs9SJneRVDvSgE2cVboX99oKt1Jw1Y073TM80RDuTAzH6EO4gO2gRVnJkTnYTBBSVBjs8bOf6PI53jAraROAi88OH9fLyfqc6xh4XziiLRKqGRS6oWpzDdxTBgINZ8aaox8ULQHamdTffNeMWGRVpnWUmfIeETVzYAN69amcoTzBKg3TxGlAEgH5PTzKLgknWmEc8FzT38bX96j4Xqu0j2G60IDqMvby4pvUCNKq2cRHjOfV7pvNxbhJeATqNdK
+      - PORT=4000
+    volumes:
+      - ./backend:/app
+      - /app/node_modules
+    depends_on:
+      - mongo
+    networks:
+      - app-network
+
+  frontend:
+    container_name: event-frontend
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    environment:
+      - NEXT_PUBLIC_API_URL=http://localhost:4000
+      - INTERNAL_API_URL=http://backend:4000
+      - DOCKER_ENV=true
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+      - /app/.next
+    depends_on:
+      - backend
+    networks:
+      - app-network
+
+  mongo:
+    container_name: event-mongo
+    image: mongo:latest
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+    networks:
+      - app-network
+
+volumes:
+  mongo-data:
+
+networks:
+  app-network:
+    driver: bridge
